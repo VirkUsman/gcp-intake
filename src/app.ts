@@ -25,8 +25,24 @@ function sameSecret(given: unknown, expected: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export function buildApp(deps: AppDeps): FastifyInstance {
-  const app = Fastify({ logger: { level: deps.logLevel ?? "silent" }, bodyLimit: 256 * 1024 });
+// The push endpoint carries its shared secret in the query string, because
+// that is the only thing a Pub/Sub push config can add to the URL. Keep it out
+// of the request log.
+export function redactUrl(url: string): string {
+  return url.replace(/([?&]token=)[^&]*/g, "$1[redacted]");
+}
+
+export function buildApp(deps: AppDeps, logStream?: { write(line: string): void }): FastifyInstance {
+  const app = Fastify({
+    logger: {
+      level: deps.logLevel ?? "silent",
+      serializers: {
+        req: (req: FastifyRequest) => ({ method: req.method, url: redactUrl(req.url), remoteAddress: req.ip }),
+      },
+      ...(logStream ? { stream: logStream } : {}),
+    },
+    bodyLimit: 256 * 1024,
+  });
   const intakeDeps = {
     store: deps.store,
     bus: deps.bus,

@@ -120,12 +120,10 @@ describe("processing in a transaction", () => {
 
   it("runs the work once when 10 deliveries race", async () => {
     const id = await fresh("proc-key-0003");
-    let committed = 0;
     const results = await Promise.all(
       Array.from({ length: 10 }, (_, i) => s.store.process(id, `m${i}`)),
     );
-    committed = results.filter((r) => r.kind === "processed").length;
-    expect(committed).toBe(1);
+    expect(results.filter((r) => r.kind === "processed")).toHaveLength(1);
     expect(results.filter((r) => r.kind === "duplicate")).toHaveLength(9);
   });
 

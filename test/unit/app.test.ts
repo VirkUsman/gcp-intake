@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
-import { buildApp } from "../../src/app.ts";
+import { buildApp, redactUrl } from "../../src/app.ts";
 import { orderEvent } from "../../src/bus.ts";
 import { FakeBus, MemoryStore, envelope, sampleInput } from "../fakes.ts";
 
@@ -135,5 +135,23 @@ describe("POST /internal/republish", () => {
   it("is switched off when no admin token is configured", async () => {
     const bare = buildApp({ store, bus, ordersTopic: "o", deadLetterTopic: "d", maxAttempts: 3 });
     expect((await bare.inject({ method: "POST", url: "/internal/republish" })).statusCode).toBe(404);
+  });
+});
+
+describe("request logging", () => {
+  it("does not write the push token to the log", async () => {
+    const lines: string[] = [];
+    const logged = buildApp(
+      { store, bus, ordersTopic: "o", deadLetterTopic: "d", maxAttempts: 3, pushToken: "push-token-0123456789", logLevel: "info" },
+      { write: (l) => lines.push(l) },
+    );
+    await logged.inject({ method: "POST", url: "/pubsub/push?token=push-token-0123456789", payload: {} });
+    const all = lines.join("");
+    expect(all).toContain("/pubsub/push?token=[redacted]");
+    expect(all).not.toContain("push-token-0123456789");
+  });
+
+  it("redactUrl leaves other query parameters alone", () => {
+    expect(redactUrl("/x?a=1&token=secret&b=2")).toBe("/x?a=1&token=[redacted]&b=2");
   });
 });

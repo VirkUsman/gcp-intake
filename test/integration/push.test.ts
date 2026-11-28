@@ -21,13 +21,17 @@ afterAll(async () => {
   await s.close();
 });
 
-async function create(body: object, key: string): Promise<{ status: number; json: any }> {
+interface Created {
+  order: { id: string };
+}
+
+async function create(body: object, key: string): Promise<{ status: number; json: Created }> {
   const res = await fetch(`${s.baseUrl}/orders`, {
     method: "POST",
     headers: { "content-type": "application/json", "idempotency-key": key },
     body: JSON.stringify(body),
   });
-  return { status: res.status, json: await res.json() };
+  return { status: res.status, json: (await res.json()) as Created };
 }
 
 async function status(id: string): Promise<string | undefined> {
