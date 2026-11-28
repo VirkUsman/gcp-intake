@@ -1,0 +1,31 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Two containers from the same emulator image. docker-compose.yml maps
+      # host.docker.internal to the runner so the Pub/Sub emulator can push to
+      # the test process.
+      - name: Start the Pub/Sub and Firestore emulators
+        run: docker compose up -d --wait
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Integration tests against the emulators
+        run: npm run test:integration
+      - run: npm run build
+      - name: Cloud Run image builds
+        run: docker build -t gcp-intake:ci .
+      - name: Emulator logs on failure
+        if: failure()
+        run: docker compose logs --tail=80
