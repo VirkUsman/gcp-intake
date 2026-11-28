@@ -1,9 +1,9 @@
 import { orderEvent, type Bus } from "./bus.ts";
 import type { OrderInput, OrderRecord } from "./order.ts";
-import type { OrderStore } from "./store.ts";
+import type { Orders } from "./store.ts";
 
 export interface IntakeDeps {
-  store: OrderStore;
+  store: Orders;
   bus: Bus;
   ordersTopic: string;
   log?: { warn: (obj: object, msg: string) => void };

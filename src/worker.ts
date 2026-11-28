@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Bus } from "./bus.ts";
-import { OrderMissingError, defaultProcessor, type OrderStore, type Processor } from "./store.ts";
+import { OrderMissingError, defaultProcessor, type Orders, type Processor } from "./store.ts";
 
 const envelopeSchema = z.object({
   message: z.object({
@@ -18,7 +18,7 @@ const eventSchema = z.object({
 });
 
 export interface WorkerDeps {
-  store: OrderStore;
+  store: Orders;
   bus: Bus;
   deadLetterTopic: string;
   maxAttempts: number;

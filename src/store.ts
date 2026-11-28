@@ -9,6 +9,9 @@ export type AcceptResult =
 
 export type ProcessResult = { kind: "processed"; order: OrderRecord } | { kind: "duplicate" };
 
+// What the service layers depend on, so unit tests can swap in a memory store.
+export type Orders = Pick<OrderStore, keyof OrderStore>;
+
 export class OrderMissingError extends Error {
   constructor(readonly orderId: string) {
     super(`order ${orderId} not found`);
