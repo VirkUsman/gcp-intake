@@ -107,7 +107,7 @@ Real work (a call to another service) would belong after the commit, driven by t
 `listPending` filters on one field with no `orderBy`, so production Firestore would not ask for a composite index.
 The emulator does not enforce indexes, so that is a design choice I could not test.
 
-## Limits
+## Known gaps
 
 - Not run on real GCP. Cold starts, IAM, Firestore indexes, quotas and real Pub/Sub timing are all untested.
 - The emulator's retry timing is not Pub/Sub's. The subscription is created with a 1 to 30 second retry policy, and I did not check whether the emulator applies it.
