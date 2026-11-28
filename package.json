@@ -17,7 +17,8 @@
     "test:integration": "vitest run test/integration",
     "emulators": "docker compose up -d --wait",
     "emulators:down": "docker compose down",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "provision": "node dist/provision.js"
   },
   "dependencies": {
     "@google-cloud/firestore": "^9.4.1",
